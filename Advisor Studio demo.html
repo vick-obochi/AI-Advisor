@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advisor Studio demo</title>
+<meta name="claude:search" content="A clickable product demo of a platform where experts and consultants sign up, get their own AI advisor agent, brand it, feed it approved knowledge and let founders ask it questions. It has an expert studio with branding, knowledge cards, connectors and a free-plan meter, and a founder chat that labels each answer by source and offers paid calls. Similar to an AI clone or digital mind builder for coaches.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaff,#121019);--ink:light-dark(#16131f,#f1eef8);--soft:light-dark(#5d5870,#aaa3bd);--panel:light-dark(#ffffff,#1c1826);--line:light-dark(#ebe6f5,#2f2940);--red:#7c5cff;--slate:light-dark(#5b3fe0,#b4a3ff);--brand:#0f6b4f;--card:light-dark(#ffffff,#221d2e);--shadow:0 10px 30px light-dark(rgba(60,40,120,.08),rgba(0,0,0,.35));--dark:#0f1f1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.site-light{color-scheme:light!important}:root.site-dark{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:28px}h3{font-size:20px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 16px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(124,92,255,.35)}
+button.brand{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+a{color:var(--slate)}
+header.top{background:light-dark(rgba(255,255,255,.85),rgba(18,16,25,.85));border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;padding:14px 0}
+.logo{font-family:'DM Serif Display',Georgia,serif;font-size:24px;display:flex;align-items:center;gap:8px}.logo b{width:28px;height:28px;border-radius:50%;background:conic-gradient(#7c5cff,#e879c9,#7c5cff);display:inline-block}
+.logo small{font:500 13px Inter,sans-serif;color:var(--soft);margin-left:8px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--red);color:#fff}
+.note{font-size:13px;color:var(--soft)}
+main{padding:28px 0 60px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:minmax(0,320px) minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:20px;padding:24px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.cardx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:light-dark(#efeaff,#2c2443);color:var(--slate)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meter{height:12px;background:var(--card);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#e879c9)}
+.hero{display:grid;gap:28px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hero p.lead{font-size:19px;color:var(--soft);max-width:60ch}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:28px}
+.steps div{text-align:center}
+.ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px}
+.ico svg{width:28px;height:28px;fill:none;stroke:#16131f;stroke-width:1.8}
+.i1{background:radial-gradient(circle,#ffd7a8,#ffe9d1)}.i2{background:radial-gradient(circle,#bcd9ff,#e1eeff)}.i3{background:radial-gradient(circle,#cdeccf,#e9f7ea)}.i4{background:radial-gradient(circle,#e3d6ff,#f1ebff)}
+.heroBand{background:radial-gradient(60% 80% at 85% 10%,light-dark(#f6d6f0,#3a1f3a),transparent 70%),radial-gradient(60% 80% at 10% 90%,light-dark(#e4dcff,#241c46),transparent 70%),light-dark(#fbf8ff,#14111c);margin:-28px calc(50% - 50vw) 0;padding:56px calc(50vw - 50% + 20px) 48px}
+.darkBand{background:var(--dark);color:#eef4f0;border-radius:28px;padding:40px;margin-top:40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.darkBand{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.darkBand h2{color:#fff;font-size:clamp(28px,3.5vw,40px)}.darkBand p{color:#b9cdc3}
+.mock{background:#fff;color:#16131f;border-radius:18px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.mock .l{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid #eee;font-size:14px}.mock .l:last-child{border:0}
+.pill{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pk{background:#e6f6ec;color:#17643a}.pp{background:#e8f0ff;color:#2849a8}.pn{background:#ffe9e1;color:#a63a12}
+/* agent page */
+#v-agent{background:var(--t-bg);color:var(--t-ink);font-family:var(--t-body),Inter,Arial,sans-serif;margin:-28px calc(50% - 50vw) -60px;padding:32px calc(50vw - 50% + 20px) 64px;min-height:85vh}
+#v-agent h1,#v-agent h3{font-family:var(--t-head),Georgia,serif;color:inherit}
+#v-agent .panel{background:var(--t-surface);border-color:var(--t-line);border-radius:var(--t-r);box-shadow:none;color:var(--t-ink)}
+#v-agent .note,#v-agent .cite{color:var(--t-muted)}
+#v-agent label{color:var(--t-ink)}
+#v-agent input,#v-agent select{background:var(--t-bg);color:var(--t-ink);border-color:var(--t-line);border-radius:calc(var(--t-r)*.6)}
+#v-agent button{background:var(--t-surface);color:var(--t-ink);border-color:var(--t-line);border-radius:var(--t-btn)}
+#v-agent button.brand{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-accentInk)}
+#v-agent .agentHead{background:var(--t-hero);color:var(--t-heroInk);border-radius:var(--t-r)}
+#v-agent .avatar{background:var(--t-accent);color:var(--t-accentInk)}
+#v-agent .msg.ai{background:var(--t-bg);border-color:var(--t-line);color:var(--t-ink)}
+#v-agent .msg.me{background:var(--t-accent);color:var(--t-accentInk)}
+#v-agent .src.k{color:var(--t-accentText)}#v-agent .src.p{color:var(--t-muted)}#v-agent .src.n{color:var(--t-warn)}
+#v-agent a{color:var(--t-accentText)}
+#ag-land{max-width:980px;margin:0 auto}
+#ag-land .lhero{background:var(--t-hero);color:var(--t-heroInk);border-radius:var(--t-r);padding:clamp(24px,5vw,48px);text-align:center;display:grid;justify-items:center;gap:10px}
+#ag-land .lhero h1{font-size:clamp(34px,5vw,54px);margin:6px 0 0}
+#ag-land .lhero p{margin:0;max-width:560px;opacity:.92}
+.topics{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.topics span{font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.18);border:1px solid currentColor}
+.plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px}
+#v-agent .plans button{display:block;text-align:left;height:auto;padding:16px;border-radius:var(--t-r);white-space:normal}
+#v-agent .plans button[aria-pressed=true]{outline:3px solid var(--t-accent);outline-offset:1px}
+.plans b{display:block;font-size:22px;margin:4px 0}
+.offer{display:flex;gap:16px 40px;flex-wrap:wrap;align-items:center;margin-top:10px}.offer b{display:block;font-family:var(--t-head),Georgia,serif;font-size:32px;font-weight:400}.offer ul{margin:0;padding-left:18px}
+.steps3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:14px}
+.steps3 div{display:flex;gap:10px;align-items:flex-start}.steps3 i{font-style:normal;font-weight:700;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--t-accent);color:var(--t-accentInk)}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+#v-agent :focus-visible{outline-color:var(--t-accentText)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0;border-bottom:1px solid var(--line);padding-bottom:12px}
+.subtabs button{border-color:transparent;background:none;font-weight:500}
+.subtabs button[aria-current=page]{background:light-dark(#efeaff,#2c2443);color:var(--slate);font-weight:600}
+.st{display:none}.st.on{display:block}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.stats b{display:block;font:400 40px/1 'DM Serif Display',Georgia,serif}
+.stats span{color:var(--soft);font-size:14px}
+.split{display:grid;gap:8px;margin-top:10px}.split div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:light-dark(#f6f3ff,#241d33)}
+.split div:first-child{background:light-dark(#e6f6ec,#173326)}
+.rt{width:100%;border-collapse:collapse;margin-top:10px}.rt th,.rt td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}.rt th{font-size:13px;color:var(--soft);font-weight:600}
+.rt ul{margin:0;padding-left:18px}
+.themes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.themes button{height:auto;padding:8px;border-radius:14px;text-align:left;display:block}
+.themes button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
+.themes .pv{height:44px;border-radius:9px;position:relative;margin-bottom:6px;border:1px solid rgba(0,0,0,.08)}
+.themes .pv i{position:absolute;right:8px;bottom:8px;width:16px;height:16px;border-radius:50%}
+.themes b{font-size:13px;font-weight:600}
+.agentHead{border-radius:24px;padding:22px;color:var(--brandInk,#fff);background:var(--brand);font-family:var(--bBody,inherit);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font:400 24px 'DM Serif Display',serif;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+#v-agent .avatar.logo{background:#fff;border-radius:16px;padding:8px;height:76px;width:76px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#v-agent .avatar.logo.wide{width:auto;max-width:220px;aspect-ratio:var(--lr)}
+#v-agent .avatar.logo img{object-fit:contain}
+.logoPrev{display:flex;align-items:center;gap:10px;margin-top:8px}.logoPrev img{height:44px;max-width:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+.chat{display:flex;flex-direction:column;gap:12px;margin-top:16px;min-height:220px}
+.msg{max-width:85%;padding:12px 16px;border-radius:18px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.src{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.src.k{color:var(--brand)}.src.p{color:var(--slate)}.src.n{color:var(--red)}
+.cite{font-size:13px;color:var(--soft);margin-top:8px}
+.ask{display:flex;gap:10px;margin-top:14px}.ask input{flex:1}
+dialog{border:none;border-radius:24px;padding:22px;max-width:460px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.slots button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.conn{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.dots::after{content:'…';animation:d 1s steps(3) infinite}
+@keyframes d{0%{opacity:.2}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<div class="logo"><b aria-hidden="true"></b>Advisor Studio<small>demo · working name</small></div>
+<div class="row" style="gap:8px"><nav class="tabs" aria-label="Demo views">
+<a href="#agent" data-v="agent">1. Founder view</a>
+<a href="#studio" data-v="studio">2. Expert studio</a>
+<a href="#signup" data-v="signup">3. Expert sign-up</a>
+</nav><button id="siteMode" type="button" aria-label="Switch light or dark">Dark mode</button></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="view" id="v-signup">
+<div class="heroBand"><div class="hero">
+<div>
+<h1>Your expertise, as an AI advisor</h1>
+<p class="lead">Founders get answers any time. You get paid for the calls that matter.</p>
+<div class="steps">
+<div><div class="ico i1" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><h3>Sign up</h3></div>
+<div><div class="ico i2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3h3a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/></svg></div><h3>Brand it</h3></div>
+<div><div class="ico i3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h11l5 5v9H4z"/><path d="M15 5v5h5M8 14h8M8 17h5"/></svg></div><h3>Teach it</h3></div>
+<div><div class="ico i4" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c.5-3 3-5 6-5s5.5 2 6 5M14 15c3 0 5.5 2 6 5"/></svg></div><h3>Get paid</h3></div>
+</div>
+</div>
+<form class="panel" id="signupForm">
+<h2>Create your account</h2>
+<label for="su-name">Full name</label><input id="su-name" placeholder="e.g. Oo Nwoye">
+<label for="su-title">Your expertise</label><input id="su-title" placeholder="e.g. Early-stage startups">
+<label for="su-email">Email</label><input id="su-email" type="email" placeholder="you@example.com">
+<div class="row" style="margin-top:16px"><button class="pri" type="submit">Get my agent</button><span class="note">Free for the first 10 experts</span></div>
+</form>
+</div></div>
+<div class="darkBand">
+<div><h2>Every answer labelled. Every hard question, a paid call.</h2><div class="row" style="margin-top:16px"><a href="#agent" style="color:#fff;font-weight:600">See the founder view →</a></div></div>
+<div class="mock" aria-label="Example of founder questions">
+<div class="l"><span>When should we raise our pre-seed?</span><span class="pill pk">Your knowledge</span></div>
+<div class="l"><span>Good CAC payback for SaaS?</span><span class="pill pp">Public sources</span></div>
+<div class="l"><span>Co-founder leaving, what about shares?</span><span class="pill pn">Paid call</span></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-studio">
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<div><p class="note" id="st-hello">Welcome</p><h1>Studio</h1></div>
+<div class="row"><span class="tag" id="st-count"></span><button id="upBtn">Upgrade</button></div>
+</div>
+<div class="meter" style="margin-top:12px;max-width:none"><i id="st-meter"></i></div>
+<nav class="subtabs" aria-label="Studio sections">
+<button data-st="overview">Overview</button><button data-st="brand">Brand</button><button data-st="knowledge">Knowledge</button><button data-st="payments">Payments</button><button data-st="reports">Reports</button>
+</nav>
+
+<div class="st" id="st-overview">
+<div class="stats" id="stats"></div>
+<div class="panel" style="margin-top:20px"><h2>What you could earn</h2>
+<div class="grid g2" style="gap:12px">
+<div><label for="e-subs">Paying founders</label><input id="e-subs" type="number" min="0" max="10000" step="5" value="40"></div>
+<div><label for="e-calls">Paid calls a month</label><input id="e-calls" type="number" min="0" max="500" step="1" value="4"></div>
+</div>
+<div id="earn"></div><p class="note">Uses your prices from Payments. Payment fees estimated.</p></div>
+<div class="panel" style="margin-top:20px"><h2>Recent questions</h2><div id="log"></div></div>
+</div>
+
+<div class="st" id="st-brand">
+<div class="grid g2">
+<div class="panel">
+<h2>Brand guide</h2>
+<p class="note">Upload an image or text file. We set colours, fonts and tone.</p>
+<input id="bg-file" type="file" accept="image/png,image/jpeg,image/webp,.txt,.md,text/plain,text/markdown" style="margin-top:10px">
+<div class="row" style="margin-top:10px"><button class="pri" id="bgBtn">Apply</button><button id="bgSample">Use sample</button></div>
+<p class="note" id="bgNote"></p><div id="bgOut"></div>
+<label>Theme</label><div class="themes" id="themes" role="group" aria-label="Theme"></div>
+</div>
+<div class="panel">
+<h2>Profile</h2>
+<label for="b-name">Agent name</label><input id="b-name">
+<label for="b-tag">Tagline</label><input id="b-tag">
+<label for="b-bio">Bio</label><textarea id="b-bio" rows="3"></textarea>
+<label for="b-logo">Logo or photo</label><input id="b-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div class="logoPrev" id="logoPrev"></div>
+<p class="note" style="margin-top:12px">Public link: <b id="b-link"></b></p>
+</div>
+</div>
+</div>
+
+<div class="st" id="st-knowledge">
+<div class="panel">
+<h2>Sources</h2>
+<div class="conn" id="conns" style="margin-top:12px"></div>
+<div class="grid g2" style="margin-top:8px">
+<div><label for="k-file">Upload notes (.txt, .md)</label><input id="k-file" type="file" accept=".txt,.md,text/plain,text/markdown"></div>
+<div><label for="k-paste">Or paste</label><textarea id="k-paste" rows="2" placeholder="Meeting notes or a past answer"></textarea></div>
+</div>
+<div class="row" style="margin-top:10px"><button class="pri" id="draftBtn">Draft a card</button><span class="note" id="draftNote"></span></div>
+</div>
+<div class="grid g2" style="margin-top:20px">
+<div class="panel"><h2>To approve</h2><div id="pending"></div></div>
+<div class="panel"><h2>Approved</h2><p class="note">Drafted for Oo to edit, from themes he is publicly known for. Not his confirmed views yet.</p><div id="approved"></div></div>
+</div>
+</div>
+
+<div class="st" id="st-payments">
+<div class="grid g2">
+<div class="panel">
+<h2>Payouts</h2>
+<label for="p-prov">Payment provider</label><select id="p-prov"><option>Paystack</option><option>Flutterwave</option><option>Monnify</option></select>
+<div id="payState"></div>
+<div id="payForm">
+<label for="p-bank">Bank</label><select id="p-bank"><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>Kuda</option><option>Moniepoint</option><option>OPay</option><option>UBA</option><option>Zenith Bank</option></select>
+<label for="p-acct">Account number</label><input id="p-acct" inputmode="numeric" maxlength="10" placeholder="10 digits">
+<div class="row" style="margin-top:12px"><button class="pri" id="payConnect">Connect payouts</button></div>
+</div>
+<p class="note" style="margin-top:12px">Demo: no bank details are checked or saved anywhere but this browser.</p>
+</div>
+<div class="panel">
+<h2>Your prices</h2>
+<label for="p-sub">Monthly (₦)</label><input id="p-sub" type="number" min="0" step="500">
+<label for="p-offer">Offer founders see</label><select id="p-offer"><option value="trial">Free trial</option><option value="disc">Discount on first month</option><option value="spots">First month free for early founders</option><option value="none">No offer</option></select>
+<div id="offerVals">
+<div data-of="trial"><label for="p-trial">Trial length (days)</label><input id="p-trial" type="number" min="1" max="30" step="1"></div>
+<div data-of="disc"><label for="p-disc">Discount (%)</label><input id="p-disc" type="number" min="5" max="90" step="5"></div>
+<div data-of="spots"><label for="p-spots">How many founders</label><input id="p-spots" type="number" min="1" max="100" step="1"></div>
+</div>
+<p class="note" id="offerPrev"></p>
+<label for="p-call">Paid call (₦)</label><input id="p-call" type="number" min="0" step="1000">
+<p class="note">Sample prices.</p>
+<h3 style="margin-top:18px">How a call payment splits</h3>
+<div id="split"></div>
+</div>
+</div>
+<div class="panel" style="margin-top:20px"><h2>Payments received</h2><div id="payouts"></div></div>
+</div>
+<div class="st" id="st-reports">
+<div class="row" style="justify-content:space-between">
+<div><h2>Founder report</h2><p class="note">Sample founders plus anything from this demo session.</p></div>
+<div class="row"><button class="pri" id="dlPdf">Download PDF</button><button id="dlCsv">Download CSV</button></div>
+</div>
+<div class="stats" id="rpStats" style="margin-top:16px"></div>
+<div class="panel" style="margin-top:20px">
+<div class="row" style="justify-content:space-between"><h2>Summary</h2><button id="rpGen">Summarise with AI</button></div>
+<div id="rpSum" style="margin-top:10px;white-space:pre-wrap"></div>
+</div>
+<div class="panel" style="margin-top:20px"><h2>Founders who reached out</h2>
+<div class="scroll"><table class="rt"><thead><tr><th>Founder</th><th>Profile</th><th>Asked</th><th>Paid</th></tr></thead><tbody id="rpRows"></tbody></table></div>
+</div>
+<p class="note" id="dlNote"></p>
+</div>
+</section>
+
+<section class="view" id="v-agent">
+<div id="ag-land">
+<div class="lhero">
+<div class="avatar" id="ld-av"></div>
+<h1 id="ld-name"></h1>
+<p id="ld-tag"></p>
+<div class="topics" id="ld-topics"></div>
+</div>
+<div class="steps3"><div><i>1</i><span>Join with your email</span></div><div><i>2</i><span>Tell the agent about your startup</span></div><div><i>3</i><span>Ask anything. Book <span class="ld-first"></span> when you need more.</span></div></div>
+<div class="panel" style="margin-top:18px">
+<h3 id="ld-head">Start your free trial</h3>
+<div class="plans" id="ld-plans"></div>
+<form id="ld-form" class="grid g2" style="margin-top:16px;align-items:end">
+<div><label for="ld-fn">Your name</label><input id="ld-fn" autocomplete="name" placeholder="e.g. Tolu Adeyemi"></div>
+<div><label for="ld-em">Email</label><input id="ld-em" type="email" autocomplete="email" placeholder="you@startup.com"></div>
+<div class="row" style="grid-column:1/-1"><button class="brand" type="submit" id="ld-go"></button><span class="note" id="ld-msg" aria-live="polite"></span></div>
+<p class="note" id="ld-fine" style="grid-column:1/-1;margin:0"></p>
+</form>
+<p class="note">Answers are labelled by source. Your questions stay private to <span class="ld-first"></span>.</p>
+</div>
+</div>
+<div id="ag-app">
+<div class="agentHead" id="ag-head">
+<div class="avatar" id="ag-av"></div>
+<div><h1 id="ag-name" style="color:inherit"></h1><p id="ag-tag" style="margin:4px 0 0;opacity:.9"></p></div>
+</div>
+<div class="grid g3" style="margin-top:20px">
+<aside class="panel">
+<h3>About you</h3>
+<p class="note">Answers are tailored to this.</p>
+<label for="f-stage">Stage</label><select id="f-stage"><option>Idea</option><option selected>Pre-seed</option><option>Seed</option><option>Series A</option></select>
+<label for="f-sector">Sector</label><select id="f-sector"><option selected>Fintech</option><option>Agritech</option><option>Healthtech</option><option>Edtech</option><option>E-commerce</option><option>Logistics</option><option>Climate and energy</option><option>Proptech</option><option>Media and creative</option><option>SaaS / B2B software</option><option>Insurtech</option><option>Mobility</option><option>Other</option></select>
+<label for="f-market">Market</label><select id="f-market"><option selected>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Egypt</option><option>Pan-African</option><option>Global</option></select>
+<label for="f-team">Team size</label><select id="f-team"><option>Just me</option><option selected>2 to 5</option><option>6 to 15</option><option>16 to 50</option><option>50+</option></select>
+<p class="note" style="margin-top:14px" id="ag-bio"></p>
+<p class="note" id="ag-price" style="margin-top:8px"></p>
+<div class="row" style="margin-top:10px"><button class="brand" id="bookSide">Book a call</button></div>
+</aside>
+<div class="panel">
+<h3>Ask a question</h3>
+<div class="row" id="sugg" style="margin-top:8px"></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<form class="ask" id="askForm"><label for="q" class="note" style="position:absolute;left:-9999px">Your question</label><input id="q" placeholder="Ask anything about fundraising, hiring, pricing…" autocomplete="off"><button class="brand" type="submit">Ask</button></form>
+<p class="note" id="aiNote"></p>
+</div>
+</div>
+<div class="welcome"><span class="note" id="ag-who"></span><button id="ld-reset" style="font-size:14px">Start over as a new founder</button></div>
+</div>
+</section>
+</main>
+
+<dialog id="bookDlg">
+<h2>Book <span id="bk-name"></span></h2>
+<p class="note">They get your questions as a brief.</p>
+<div class="slots" id="slots"></div>
+<div class="row" style="justify-content:space-between;margin-top:16px"><b>Total</b><b id="bk-price"></b></div>
+<div class="row" style="margin-top:12px"><button class="brand" id="bkGo">Pay now</button><button id="bkX">Cancel</button></div>
+<p class="note" style="margin-top:10px">Demo: the live product opens the payment provider’s secure checkout. No card details are entered here.</p>
+<p id="bkDone" style="font-weight:600" aria-live="polite"></p>
+</dialog>
+
+<dialog id="planDlg">
+<h2>Plans for experts</h2>
+<div class="cardx"><b>Founding</b> · free for the first 10 experts<br><span class="note">Agent, branding, uploads, approval step</span></div>
+<div class="cardx"><b>Pro</b> · more founders<br><span class="note">Connectors, charge founders, paid-call booking, full dashboard</span></div>
+<div class="cardx"><b>Business</b> · unlimited<br><span class="note">Custom domain, your branding only, team members</span></div>
+<p class="note">Prices to be set. Demo only.</p>
+<div class="row" style="margin-top:12px"><button id="planX">Close</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KEY='advisor-demo-v1';
+const OO_CARDS=[{"id": "k1", "b": "Fundraising", "t": "Do you need to raise at all?", "x": "Most early startups raise too soon. If customers can fund the next six months of growth, keep building and raise later on better terms. Raise only when money will clearly speed up something that already works."}, {"id": "k2", "b": "Fundraising", "t": "Saying no to a term sheet", "x": "A term sheet is not a reason to raise. If the terms, the investor or the timing are wrong for the company, walk away. A bad first round makes every later round harder."}, {"id": "k3", "b": "Fundraising", "t": "When to raise", "x": "Raise when you can show evidence that lowers an investor's risk, such as repeat customers or revenue growth, not when cash runs low. Start conversations about six months before runway ends."}, {"id": "k4", "b": "Fundraising", "t": "How much to raise", "x": "Raise enough for 18 to 24 months to reach the milestones the next round will need. Work backwards from those milestones, not from a round size you heard about."}, {"id": "k5", "b": "Fundraising", "t": "Choosing angels", "x": "Take money from people who answer your calls and open doors in your market. A smaller cheque from a useful angel beats a bigger one from someone you never hear from."}, {"id": "k6", "b": "Fundraising", "t": "Raising in a weak market", "x": "When African VC funding drops, it is often a structural reset, not a pause. Plan to reach profitability or the next milestone on less money, and treat any new round as a bonus."}, {"id": "k7", "b": "Hiring", "t": "First hires", "x": "Hire for the bottleneck the founders cannot cover themselves. Early hires should be generalists who own an outcome. Write the role down and agree a 90-day plan."}, {"id": "k8", "b": "Hiring", "t": "Paying early staff when cash is tight", "x": "Pay a fair base salary that people can live on, then add a small equity grant with four-year vesting and a one-year cliff. Equity does not replace rent money."}, {"id": "k9", "b": "Hiring", "t": "Hiring across Africa", "x": "Say openly that you hire from anywhere on the continent, ask your network for referrals in other countries, and let senior people run the key interviews."}, {"id": "k10", "b": "Pricing", "t": "Pricing in a naira market", "x": "Price in naira, anchor on the value you deliver rather than your costs, and test a discounted annual plan to cut churn and currency pain. Raise prices for new customers first."}, {"id": "k11", "b": "Pricing", "t": "Charging SMEs", "x": "Small businesses buy outcomes, not features. Tie the price to money saved or earned, keep plans to two or three, and make monthly payment easy through local rails."}, {"id": "k12", "b": "Pricing", "t": "When to raise prices", "x": "If nobody complains about price, it is too low. Raise prices for new customers first, keep loyal early customers on their plan for a while, and watch conversion, not just revenue."}, {"id": "k13", "b": "Go-to-market", "t": "First 100 customers", "x": "Sell founder-led to one narrow segment until you can describe exactly who buys and why. Only then hire sales. Track how each customer found you."}, {"id": "k14", "b": "Go-to-market", "t": "Choosing a first market", "x": "Win one city or one customer type properly before going pan-African. Expansion multiplies whatever is broken at home."}, {"id": "k15", "b": "Metrics", "t": "CAC payback", "x": "Know how many months it takes to earn back what you spend to win a customer. Under 12 months is healthy for most early SaaS; longer means fix pricing or channels before spending more."}, {"id": "k16", "b": "Metrics", "t": "What to show investors", "x": "Show a few honest numbers over time: revenue, retention and burn. A clear trend from a small base beats a big number with no history."}];
+const seed=()=>({
+ view:'agent',cardsV:2,
+ expert:{name:'Oo Nwoye',title:'Founder and investor, early-stage startups',email:''},
+ brand:{name:'Ask Oo',tag:'Straight answers for early-stage founders',bio:'Founder of TechCircle. Advises founders on fundraising, hiring and pricing.',theme:'lavender',custom:null,logo:'',guide:null},
+ founders:3,
+ conns:{upload:true,granola:false,drive:false,gmail:false},
+ approved:OO_CARDS.map(c=>({...c})),
+ pending:[
+  {id:'p1',from:'Granola meeting notes',b:'Fundraising',t:'Angel round terms',x:'For a first angel cheque, a simple SAFE-style agreement keeps legal costs low. Agree the valuation cap early and keep the round small. [Company and names removed]'},
+  {id:'p2',from:'Uploaded file',b:'Hiring',t:'Paying early staff',x:'When cash is tight, mix a fair base salary with a small equity grant on a four-year vesting schedule with a one-year cliff. [Figures removed]'}
+ ],
+ chat:[],log:[],
+ pay:{connected:false,bank:'',acct:'',call:50000,sub:15000,trial:7,pct:10,offer:'trial',disc:50,spots:20},spotsUsed:6,payouts:[],stTab:'overview',summary:'',
+ fdr:{joined:false,name:'',email:'',plan:''}
+});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+if(!S.pay){S.pay={connected:false,bank:'',acct:'',call:50000,sub:15000,pass:2000,pct:10};S.payouts=[];S.stTab='overview';}
+if(S.pay&&S.pay.trial==null){S.pay.trial=7;delete S.pay.pass;}
+if(S.pay&&!S.pay.offer){S.pay.offer='trial';S.pay.disc=50;S.pay.spots=20;S.spotsUsed=6;}
+if(S.cardsV!==2){S.approved=OO_CARDS.map(c=>({...c}));S.cardsV=2;}
+if(S.pay&&!S.pay.provider)S.pay.provider='Paystack';
+if(!S.fdr)S.fdr={joined:false,name:'',email:'',plan:''};
+if(S.brand&&!S.brand.theme){S.brand.theme='lavender';S.brand.custom=null;}
+const SAMPLE_FOUNDERS=[
+ {name:'Amaka O.',profile:'Pre-seed · Fintech · Nigeria',qs:['When should we raise our pre-seed?','How big should our first round be?','How do we pay our first engineer?'],paid:[['Monthly',15000],['Call',50000]]},
+ {name:'Kwame A.',profile:'Seed · Agritech · Ghana',qs:['How do I price for farmer cooperatives?','When should we hire our first salesperson?'],paid:[]},
+ {name:'Zainab M.',profile:'Idea · Healthtech · Nigeria',qs:['Do I need a technical co-founder?','What is a good CAC payback period?'],paid:[['Monthly',15000]]}
+];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const initials=n=>n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const CONNS=[['upload','Files and folders','Upload documents directly'],['granola','Granola','Meeting notes'],['drive','Google Drive','Docs and folders you pick'],['gmail','Gmail','Threads you choose']];
+
+function show(v){
+ if(!['signup','studio','agent'].includes(v))v='agent';
+ S.view=v;save();
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ render();
+}
+function loadFont(f){if(!f||!/^[A-Za-z0-9 ]{2,40}$/.test(f))return;const id='gf-'+f.replace(/ /g,'-');if(document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.trim().replace(/ /g,'+')+':wght@400;600;700&display=swap';document.head.appendChild(l);}
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
+const lum=c=>{const n=parseInt(c.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const rgb=c=>{const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const toHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return toHex(x.map((v,i)=>v+(y[i]-v)*t))};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkOn=c=>contrast(c,'#111111')>=contrast(c,'#ffffff')?'#111111':'#ffffff';
+const THEMES={
+ white:{name:'White',bg:'#ffffff',accent:'#7c5cff',hero:['#ffffff','#f3f0fb'],head:'DM Serif Display',body:'Inter',r:18,pill:true},
+ lavender:{name:'Lavender',bg:'#fbf8ff',accent:'#7c5cff',hero:['#efe7ff','#fde4f3'],head:'DM Serif Display',body:'Inter',r:20,pill:true},
+ forest:{name:'Forest',bg:'#f4f7f3',accent:'#0f6b4f',hero:['#0f1f1a','#173528'],head:'Fraunces',body:'Inter',r:16,pill:true},
+ sand:{name:'Sand',bg:'#faf6ee',accent:'#b24a1f',hero:['#f3e4cc','#f8efe2'],head:'Playfair Display',body:'Work Sans',r:12,pill:false},
+ midnight:{name:'Midnight',bg:'#0f1420',accent:'#5eead4',hero:['#1b2540','#11182a'],head:'Space Grotesk',body:'Inter',r:14,pill:false},
+ classic:{name:'Classic',bg:'#ffffff',accent:'#1d4ed8',hero:['#111827','#1f2937'],head:'Inter',body:'Inter',r:8,pill:false}
+};
+function tokens(t){
+ const bg=hex(t.bg)||'#ffffff',dark=lum(bg)<.2,ink=dark?'#eef2f7':'#15131c';
+ const surface=dark?mix(bg,'#ffffff',.06):(lum(bg)>.97?'#f6f6f9':'#ffffff');
+ let accent=hex(t.accent)||'#7c5cff';
+ const h0=hex(t.hero?.[0])||accent,h1=hex(t.hero?.[1])||h0;
+ const accentText=contrast(accent,surface)>=4.5?accent:(dark?mix(accent,'#ffffff',.45):mix(accent,'#000000',.45));
+ return {bg,surface,ink,muted:mix(ink,bg,.38),line:mix(ink,bg,.86),accent,accentInk:inkOn(accent),accentText:contrast(accentText,surface)>=4.5?accentText:ink,
+  hero:`linear-gradient(135deg,${h0},${h1})`,heroInk:inkOn(mix(h0,h1,.5)),warn:dark?'#fb923c':'#b4410e',
+  head:t.head||'DM Serif Display',body:t.body||'Inter',r:(t.r??16)+'px',btn:t.pill?'999px':Math.min(12,t.r??12)+'px'};
+}
+const current=()=>S.brand.theme==='custom'&&S.brand.custom?S.brand.custom:THEMES[S.brand.theme]||THEMES.lavender;
+function applyTheme(){
+ const k=tokens(current()),el=$('v-agent');
+ loadFont(k.head);loadFont(k.body);
+ for(const [n,v] of Object.entries(k))el.style.setProperty('--t-'+n,['head','body'].includes(n)?`'${v}'`:v);
+ const list=[...Object.keys(THEMES),...(S.brand.custom?['custom']:[])];
+ $('themes').innerHTML=list.map(id=>{const t=id==='custom'?S.brand.custom:THEMES[id],x=tokens(t);
+  return `<button type="button" data-theme-pick="${id}" aria-pressed="${S.brand.theme===id}"><div class="pv" style="background:${x.hero}"><i style="background:${x.accent}"></i></div><b>${esc(id==='custom'?'From brand guide':t.name)}</b></button>`}).join('');
+}
+function themeFromGuide(g){
+ const P=hex(g.primary),S2=hex(g.secondary),A=hex(g.accent),B=hex(g.background);
+ const bg=B&&(lum(B)>.75||lum(B)<.05)?B:'#ffffff';
+ const accent=P&&contrast(P,bg)>=3?P:(A&&contrast(A,bg)>=3?A:(S2||P||'#7c5cff'));
+ return {name:'Brand guide',bg,accent,hero:[P||accent,S2||P||accent],head:g.headingFont,body:g.bodyFont,r:16,pill:true};
+}
+function drawGuide(){
+ const g=S.brand.guide;if(!g){$('bgOut').innerHTML='';return}
+ const sw=['primary','secondary','accent','background'].filter(k=>hex(g[k])).map(k=>`<span title="${k}" style="display:inline-block;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:${g[k]}"></span>`).join(' ');
+ $('bgOut').innerHTML=`<div class="row" style="margin-top:8px">${sw}</div><p class="note" style="margin-top:6px">Headings: ${esc(g.headingFont||'default')} · Text: ${esc(g.bodyFont||'default')}${g.tone?' · Tone: '+esc(g.tone):''}</p>`;
+}
+const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+const PV=()=>esc((S.pay&&S.pay.provider)||'Paystack');
+const psFee=p=>Math.min(2000,p*.015+(p>=2500?100:0));
+function renderEarn(){
+ const n=Math.max(0,+$('e-subs').value||0),k=Math.max(0,+$('e-calls').value||0),P=S.pay;
+ const subs=n*(+P.sub||0),calls=k*(+P.call||0),gross=subs+calls,fees=n*psFee(+P.sub||0)+k*psFee(+P.call||0),plat=gross*P.pct/100,you=gross-plat;
+ $('earn').innerHTML=`<div class="split"><div><span>You take home each month</span><b>${naira(you)}</b></div><div><span>${n} founders × ${naira(+P.sub||0)}</span><span>${naira(subs)}</span></div><div><span>${k} calls × ${naira(+P.call||0)}</span><span>${naira(calls)}</span></div><div><span>Platform (${P.pct}%, covers ${PV()} fees of about ${naira(fees)})</span><span>−${naira(plat)}</span></div></div>`;
+}
+function renderStudio(){
+ const t=S.stTab||'overview';renderEarn();
+ document.querySelectorAll('.st').forEach(e=>e.classList.toggle('on',e.id==='st-'+t));
+ document.querySelectorAll('.subtabs button').forEach(b=>b.dataset.st===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const asked=S.log.filter(l=>!l.label.startsWith('Escalation')&&!l.q.startsWith('Paid call')).length;
+ $('stats').innerHTML=[[S.founders,'Founders'],[asked,'Questions asked'],[S.payouts.length,'Calls booked'],[S.pending.length,'Cards to approve']].map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+ const P=S.pay;
+ $('payForm').style.display=P.connected?'none':'block';
+ $('payState').innerHTML=P.connected?`<p><span class="tag">Connected</span></p><p>Payouts go to <b>${esc(P.bank)} ••••${esc(P.acct.slice(-4))}</b>, settled by ${PV()}.</p><div class="row"><button id="payEdit">Change</button></div>`:'<p class="note">Add the bank account where your earnings should land.</p>';
+ for(const [k,id] of [['trial','p-trial'],['disc','p-disc'],['spots','p-spots'],['sub','p-sub'],['call','p-call']])if(document.activeElement!==$(id))$(id).value=P[k];
+ $('p-offer').value=P.offer;$('p-prov').value=P.provider||'Paystack';document.querySelectorAll('#offerVals [data-of]').forEach(x=>x.hidden=x.dataset.of!==P.offer);$('offerPrev').textContent='Founders see: '+offerInfo().big+'. '+offerInfo().sub;
+ const c=+P.call||0,plat=c*P.pct/100,fee=psFee(c);
+ $('split').innerHTML=`<div class="split"><div><span>You receive</span><b>${naira(c-plat)}</b></div><div><span>Platform (${P.pct}%)</span><span>${naira(plat-fee)}</span></div><div><span>${PV()} fee (est.)</span><span>${naira(fee)}</span></div></div>`;
+ if(t==='reports')renderReport();
+ $('payouts').innerHTML=S.payouts.length?S.payouts.slice().reverse().map(x=>`<div class="cardx row" style="justify-content:space-between"><span>${esc(x.slot)}</span><b>${naira(x.you)}</b></div>`).join(''):'<p class="note">Paid calls will show here.</p>';
+}
+function render(){
+ const b=S.brand,e=S.expert;
+ applyTheme();
+ $('st-hello').textContent='Welcome, '+e.name;
+ $('st-count').textContent='Founding expert · free';
+ $('st-meter').parentElement.hidden=true;
+ for(const [k,id] of [['name','b-name'],['tag','b-tag'],['bio','b-bio']])if(document.activeElement!==$(id))$(id).value=b[k];
+ drawGuide();$('b-link').textContent='advisorstudio.app/'+(e.name.split(' ')[0]||'you').toLowerCase();
+ $('conns').innerHTML=CONNS.map(([k,n,d])=>`<div class="cardx" style="margin:0"><b>${esc(n)}</b><div class="note">${esc(d)}</div><div class="row" style="margin-top:8px"><button data-conn="${k}">${S.conns[k]?'Connected ✓':'Connect'}</button></div></div>`).join('');
+ $('pending').innerHTML=S.pending.length?S.pending.map(c=>`<div class="cardx"><div class="row"><span class="tag">${esc(c.b)}</span><span class="note">From ${esc(c.from)}</span></div><h3 style="margin-top:8px">${esc(c.t)}</h3><p>${esc(c.x)}</p><div class="row"><button class="brand" data-ok="${c.id}">Approve</button><button data-no="${c.id}">Reject</button></div></div>`).join(''):'<p class="note">Nothing waiting. New drafts from uploads and founder questions appear here.</p>';
+ $('approved').innerHTML=S.approved.map(c=>`<div class="cardx"><span class="tag">${esc(c.b)}</span><h3 style="margin-top:8px">${esc(c.t)}</h3><p style="margin:6px 0 0">${esc(c.x)}</p></div>`).join('');
+ $('log').innerHTML=S.log.length?S.log.slice().reverse().map(l=>`<div class="cardx"><b>${esc(l.q)}</b><div class="note">${esc(l.label)}</div></div>`).join(''):'<p class="note">Questions from the founder view show up here, with where each answer came from.</p>';
+ $('ag-name').textContent=b.name;$('ag-tag').textContent=b.tag+' · by '+e.name;$('ag-bio').textContent=b.bio;
+ const av=$('ag-av'),lr=Math.min(3,Math.max(1,b.logoRatio||1));av.className='avatar'+(b.logo?' logo'+(lr>1.25?' wide':''):'');av.style.setProperty('--lr',lr);
+ av.innerHTML=b.logo&&/^data:image\/(png|jpeg|webp);/.test(b.logo)?`<img alt="${esc(e.name)} logo" src="${b.logo}">`:esc(initials(e.name));
+ $('logoPrev').innerHTML=b.logo?`<img alt="Current logo" src="${b.logo}"><button type="button" id="logoX">Remove</button>`:'';
+ $('bk-name').textContent=e.name;$('bk-price').textContent=naira(S.pay.call);$('ag-price').textContent=`${S.pay.trial}-day free trial · ${naira(S.pay.sub)}/month · Call ${naira(S.pay.call)}`;renderStudio();
+ const sug=['We have a term sheet. Should we take it?','How do I price for Nigerian SMEs?','Our co-founder wants to leave. What do we do with their shares?','Do we even need to raise right now?'];
+ renderLanding();
+ $('sugg').innerHTML=sug.map(s=>`<button data-sug="${esc(s)}" style="font-size:14px">${esc(s)}</button>`).join('');
+ drawChat();
+}
+function drawChat(){
+ const c=$('chat');
+ if(!S.chat.length){c.innerHTML=`<p class="note">Try a suggested question. Answers show where they came from: ${esc(S.expert.name)}’s approved knowledge, public sources, or a referral to a call.</p>`;return}
+ c.innerHTML=S.chat.map(m=>{
+  if(m.r==='me')return `<div class="msg me">${esc(m.t)}</div>`;
+  if(m.wait)return `<div class="msg ai"><span class="dots">Thinking</span></div>`;
+  const lab={k:['k','From '+S.expert.name+'’s knowledge'],p:['p','From public sources · not '+S.expert.name+'’s view'],n:['n','This one needs '+S.expert.name]}[m.kind]||['k',''];
+  let h=`<div class="msg ai"><div class="src ${lab[0]}">${esc(lab[1])}</div>${esc(m.t)}`;
+  if(m.cites&&m.cites.length)h+=`<div class="cite">Based on: ${m.cites.map(esc).join(' · ')}</div>`;
+  if(m.sources&&m.sources.length)h+=`<div class="cite">Sources: ${m.sources.map(s=>/^https?:\/\//.test(s.url)?`<a href="${esc(s.url)}">${esc(s.title||s.url)}</a>`:esc(s.title)).join(' · ')}</div>`;
+  if(m.kind!=='k')h+=`<div class="row" style="margin-top:10px"><button class="brand" data-book="1">Book a call with ${esc(S.expert.name)}</button></div>`;
+  return h+'</div>';
+ }).join('');
+ c.lastElementChild?.scrollIntoView({block:'nearest'});
+}
+
+let sample=null,canSearch=false;
+(async()=>{try{sample=await window.claude?.use?.('sample');if(sample){const l=await sample.limits();canSearch=!!l?.webSearch}}catch(e){sample=null}
+ $('aiNote').textContent=sample?'Live AI answers. The first question may ask you to allow the page to use Claude.':'Offline demo: answers are scripted examples.';})();
+
+const profile=()=>`Stage: ${$('f-stage').value}. Sector: ${$('f-sector').value}. Market: ${$('f-market').value}. Team size: ${$('f-team').value}.`;
+const HIGH=/(co-?founder|lawsuit|sue|legal dispute|sign the|shares|equity split|fraud|bankrupt|insolven)/i;
+
+async function answer(q){
+ const n=S.expert.name;
+ if(!sample)return scripted(q);
+ const cards=S.approved.map(c=>`[${c.id}] ${c.b} / ${c.t}: ${c.x}`).join('\n');
+ const r=await sample.json(`You route and answer questions for an AI advisor agent that speaks for ${n} (${S.expert.title}).
+APPROVED KNOWLEDGE CARDS (the only things you may present as ${n}'s view):
+${cards}
+
+FOUNDER PROFILE: ${profile()}
+QUESTION: ${q}
+
+Decide the route:
+- "cards" if the approved cards clearly cover the question. Write an answer of 70-130 words in plain text${S.brand.guide?.tone?', in this voice: '+S.brand.guide.tone:''}, tailored to the founder profile, using only the cards' advice. Do not invent stories or experiences.
+- "needs_expert" if the question is high-stakes or specific to the company in a way that needs a person (legal disputes, co-founder exits, shares, signing term sheets, anything risky). Write 1-2 sentences explaining why ${n} should handle it personally.
+- "public" if the cards do not cover it and it is not high-stakes. Leave answer empty.
+Return JSON: {"route":"cards"|"needs_expert"|"public","answer":string,"card_ids":[string]}`,{modelTier:'default'});
+ if(r.route==='cards')return {kind:'k',t:r.answer,cites:(r.card_ids||[]).map(id=>S.approved.find(c=>c.id===id)?.t).filter(Boolean)};
+ if(r.route==='needs_expert')return {kind:'n',t:r.answer+' Book a call and they’ll get your question and profile as a brief.'};
+ const res=await sample(`A startup founder asked: "${q}". Founder profile: ${profile()}
+Answer in 80-140 words of plain text, practical and tailored to the profile, using reliable public sources. Do not claim to be or speak for any named advisor.`,{modelTier:'default',webSearch:canSearch||undefined});
+ return {kind:'p',t:res.text,sources:(res.sources||[]).slice(0,3)};
+}
+function scripted(q){
+ if(HIGH.test(q))return {kind:'n',t:`This depends on your company’s agreements and is risky to get wrong, so ${S.expert.name} should handle it personally. Book a call and they’ll get your question and profile as a brief.`};
+ {const STOP=/^(the|and|for|our|you|your|with|what|when|how|should|do|does|is|are|we|i|a|an|to|of|in|on|it|my|me|can|first)$/i;
+  const w=q.toLowerCase().match(/[a-z]{3,}/g)?.filter(x=>!STOP.test(x))||[];
+  let best=null,bs=0;for(const c of S.approved){const h=(c.t+' '+c.x+' '+c.b).toLowerCase();const sc=w.reduce((n,x)=>n+(h.includes(x.slice(0,5))?1:0),0)+(w.some(x=>c.t.toLowerCase().includes(x.slice(0,5)))?1:0);if(sc>bs){bs=sc;best=c}}
+  if(best&&bs>=2)return {kind:'k',t:best.x,cites:[best.t]};}
+ if(/raise|fundrais|round|investor/i.test(q))return {kind:'k',t:`At ${$('f-stage').value.toLowerCase()} in ${$('f-market').value}, raise when you can show evidence that lowers risk, such as repeat customers, not when cash runs low. Start about six months before your runway ends, and size the round for 18 to 24 months to reach the milestones your next round will need.`,cites:['When to raise','How much to raise']};
+ if(/pric/i.test(q))return {kind:'k',t:`Price in naira and anchor on the value you deliver to the SME, not your costs. Test a discounted annual plan to cut churn and currency pain, and raise prices for new customers first.`,cites:['Pricing in a naira market']};
+ return {kind:'p',t:`(Scripted example) This isn’t in the approved knowledge yet, so the agent would answer from reputable public sources, with links, and mark it clearly as not ${S.expert.name}’s view.`,sources:[]};
+}
+
+async function ask(q){
+ q=q.trim();if(!q)return;
+ S.chat.push({r:'me',t:q},{r:'ai',wait:true});drawChat();
+ let m;
+ try{m=await answer(q)}catch(e){m=e?.code==='not_granted'?scripted(q):{kind:'n',t:'The agent couldn’t answer just now. You can book a call instead, or try again.'}}
+ S.chat.pop();S.chat.push({r:'ai',...m});
+ const lab={k:'Answered from approved knowledge',p:'Answered from public sources · draft card created for review',n:'Referred to a paid call'}[m.kind];
+ S.log.push({q,label:lab});
+ if(m.kind==='p')S.pending.push({id:'p'+Date.now(),from:'Founder question',b:'New',t:q.slice(0,80),x:'Gap found: a founder asked this and no card covers it. Write your answer here, or approve the public answer as a starting point.\n\n'+m.t});
+ save();render();
+}
+
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='logoX'){S.brand.logo='';S.brand.logoRatio=1;$('b-logo').value='';save();render();}
+ else if(t.dataset.st){S.stTab=t.dataset.st;save();renderStudio();}
+ else if(t.id==='payEdit'){S.pay.connected=false;save();renderStudio();}
+ else if(t.id==='payConnect'){const a=$('p-acct').value.replace(/\D/g,'');if(a.length!==10){$('p-acct').focus();$('p-acct').setCustomValidity('Enter 10 digits');$('p-acct').reportValidity();return}$('p-acct').setCustomValidity('');S.pay={...S.pay,connected:true,bank:$('p-bank').value,acct:a};save();renderStudio();}
+ else if(t.dataset.themePick){S.brand.theme=t.dataset.themePick;save();render();}
+ else if(t.dataset.conn){const k=t.dataset.conn;S.conns[k]=!S.conns[k];save();render();}
+ else if(t.dataset.ok){const i=S.pending.findIndex(c=>c.id===t.dataset.ok);const c=S.pending.splice(i,1)[0];if(c){if(c.b==='New')c.b='General';S.approved.push({id:'c'+Date.now(),b:c.b,t:c.t,x:c.x});}save();render();}
+ else if(t.dataset.no){S.pending=S.pending.filter(c=>c.id!==t.dataset.no);save();render();}
+ else if(t.dataset.sug){$('q').value='';ask(t.dataset.sug);}
+ else if(t.dataset.book||t.id==='bookSide'){openBook();}
+});
+function offerInfo(){
+ const P=S.pay,sub=+P.sub||0,m=naira(sub);let o=P.offer;
+ const left=Math.max(0,(+P.spots||0)-(S.spotsUsed||0));if(o==='spots'&&!left)o='none';
+ const d=+P.trial||0,end=new Date(Date.now()+d*864e5).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+ if(o==='trial'&&d)return {o,pay:0,big:`${d} days free`,sub:`Then ${m}/month. Cancel anytime.`,btn:`Start ${d}-day free trial`,fine:`No charge today. ${m}/month starts on ${end} through ${PV()}, unless you cancel.`,who:`Free trial (${d} days)`,head:'Start your free trial'};
+ if(o==='disc'){const pc=Math.min(90,+P.disc||0),first=Math.round(sub*(100-pc)/100);return {o,pay:first,big:`${pc}% off your first month`,sub:`${naira(first)} for month one, then ${m}/month.`,btn:`Pay ${naira(first)}`,fine:`Paid securely through ${PV()}. Cancel anytime.`,who:`First month ${pc}% off`,head:'Join today'};}
+ if(o==='spots')return {o,pay:0,big:'First month free',sub:`For the first ${+P.spots} founders, ${left} places left. Then ${m}/month.`,btn:'Claim my free month',fine:`No charge today. ${m}/month starts after your free month, unless you cancel.`,who:'Free first month',head:'Claim your free month'};
+ return {o:'none',pay:sub,big:`${m}/month`,sub:'Cancel anytime.',btn:`Subscribe`,fine:`Paid securely through ${PV()}.`,who:'Monthly',head:'Join today'};
+}
+function renderLanding(){
+ const b=S.brand,e=S.expert,first=e.name.split(' ')[0]||'the expert',f=S.fdr;
+ $('ag-land').hidden=!!f.joined;$('ag-app').hidden=!f.joined;
+ document.querySelectorAll('.ld-first').forEach(x=>x.textContent=first);
+ $('ld-name').textContent=b.name;$('ld-tag').textContent=b.tag+'. '+b.bio;
+ const av=$('ld-av'),lr=Math.min(3,Math.max(1,b.logoRatio||1));av.className='avatar'+(b.logo?' logo'+(lr>1.25?' wide':''):'');av.style.setProperty('--lr',lr);
+ av.innerHTML=b.logo&&/^data:image\/(png|jpeg|webp);/.test(b.logo)?`<img alt="${esc(e.name)} logo" src="${b.logo}">`:esc(initials(e.name));
+ $('ld-topics').innerHTML=[...new Set(S.approved.map(c=>c.b))].map(t=>`<span>${esc(t)}</span>`).join('');
+ const of=offerInfo();$('ld-head').textContent=of.head;
+ $('ld-plans').innerHTML=`<div class="offer"><div><b>${esc(of.big)}</b><span class="note">${esc(of.sub)}</span></div><ul class="note"><li>Unlimited questions to the agent</li><li>Answers fitted to your startup</li><li>Book a paid call with ${esc(first)} when you need more</li></ul></div>`;
+ $('ld-go').textContent=of.btn;$('ld-fine').textContent=of.fine;
+ $('ag-who').textContent=f.joined?`Signed in as ${f.name||'founder'} · ${f.plan||of.who}`:'';
+}
+['e-subs','e-calls'].forEach(id=>$(id).addEventListener('input',renderEarn));
+$('p-prov').addEventListener('change',()=>{S.pay.provider=$('p-prov').value;save();renderStudio();renderLanding();});
+$('p-offer').addEventListener('change',()=>{S.pay.offer=$('p-offer').value;save();renderStudio();renderLanding();});
+$('ld-form').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('ld-fn').value.trim(),m=$('ld-em').value.trim();
+ if(!n){$('ld-msg').textContent='Add your name.';$('ld-fn').focus();return}
+ if(!/^\S+@\S+\.\S+$/.test(m)){$('ld-msg').textContent='Add a valid email.';$('ld-em').focus();return}
+ const of=offerInfo();
+ const done=()=>{S.fdr={...S.fdr,joined:true,name:n,email:m};S.founders=Math.min(S.founders+1,999);
+  S.fdr.plan=of.who;S.joinPaid=of.pay?['Monthly',of.pay]:null;if(of.o==='spots')S.spotsUsed=(S.spotsUsed||0)+1;
+  S.log.push({q:`${n} joined (${of.who.toLowerCase()})`,label:'New founder'});
+  $('ld-msg').textContent='';$('ld-go').disabled=false;save();render();window.scrollTo({top:0});};
+ if(!of.pay){done();return}
+ $('ld-go').disabled=true;$('ld-msg').textContent='Processing payment… (demo: the live product opens the provider’s checkout)';setTimeout(done,1200);
+});
+$('ld-reset').addEventListener('click',()=>{S.fdr={joined:false,name:'',email:'',plan:''};S.chat=[];S.joinPaid=null;$('ld-fn').value='';$('ld-em').value='';save();render();window.scrollTo({top:0});});
+function openBook(){
+ const d=new Date(),days=[];for(let i=1;days.length<6;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(x.getDay()%6)days.push(x)}
+ $('slots').innerHTML=days.map((x,i)=>`<button aria-pressed="false" data-slot="${i}">${x.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}, ${i%2?'2:00 PM':'10:00 AM'}</button>`).join('');
+ $('bkDone').textContent='';$('bookDlg').showModal();
+}
+$('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('slots').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+$('bkGo').onclick=()=>{const sl=$('slots').querySelector('[aria-pressed=true]');if(!sl){$('bkDone').textContent='Pick a time first.';return}
+ $('bkGo').disabled=true;$('bkDone').textContent='Processing payment…';
+ setTimeout(()=>{const c=+S.pay.call||0;$('bkGo').disabled=false;
+  $('bkDone').textContent=`Paid ${naira(c)}. Booked for ${sl.textContent}.`;
+  S.payouts.push({slot:sl.textContent,you:c*(100-S.pay.pct)/100});S.log.push({q:'Paid call booked: '+sl.textContent,label:'Escalation'});save();render();},1200);};
+$('bkX').onclick=()=>$('bookDlg').close();
+$('upBtn').onclick=()=>$('planDlg').showModal();$('planX').onclick=()=>$('planDlg').close();
+
+$('signupForm').addEventListener('submit',e=>{e.preventDefault();const n=$('su-name').value.trim()||'Oo Nwoye';
+ S.expert={name:n,title:$('su-title').value.trim()||S.expert.title,email:$('su-email').value.trim()};
+ S.brand.name='Ask '+n.split(' ')[0];S.chat=[];save();location.hash='studio';});
+for(const [k,id] of [['name','b-name'],['tag','b-tag'],['bio','b-bio']])$(id).addEventListener('input',()=>{S.brand[k]=$(id).value;save();render();});
+$('b-logo').addEventListener('change',async()=>{const f=$('b-logo').files[0];if(!f||!f.type.startsWith('image/'))return;
+ try{const bmp=await createImageBitmap(f),k=Math.min(1,400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  S.brand.logo=c.toDataURL('image/png');S.brand.logoRatio=bmp.width/bmp.height;save();render();
+ }catch(e){$('logoPrev').textContent='That image couldn’t be read. Try a PNG or JPG.';}});
+$('k-file').addEventListener('change',async()=>{const f=$('k-file').files[0];if(f)$('k-paste').value=(await f.text()).slice(0,6000);});
+$('draftBtn').onclick=async()=>{
+ const txt=$('k-paste').value.trim();if(!txt){$('draftNote').textContent='Add a file or paste notes first.';return}
+ $('draftNote').textContent='Drafting and removing names…';
+ let c;
+ try{
+  if(!sample)throw 0;
+  c=await sample.json(`Turn these private notes from an advisor into ONE reusable knowledge card for founders. Remove all names of people and companies, numbers tied to a specific deal, and anything confidential; replace them with [removed]. Keep the general advice only.
+NOTES:
+${txt}
+Return JSON {"bucket":"Fundraising"|"Hiring"|"Pricing"|"Product"|"Go-to-market"|"Finance"|"Legal"|"General","title":string (max 6 words),"advice":string (40-90 words)}`,{modelTier:'default'});
+  c={b:c.bucket,t:c.title,x:c.advice};
+ }catch(e){c={b:'General',t:'Draft from your notes',x:txt.slice(0,400).replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g,'[name removed]')}}
+ S.pending.unshift({id:'p'+Date.now(),from:$('k-file').files[0]?'Uploaded file':'Pasted notes',...c});
+ $('k-paste').value='';$('k-file').value='';$('draftNote').textContent='Draft added below for your approval.';save();render();
+};
+const SAMPLE_GUIDE=`Sample brand guide (demo).
+Primary colour: deep indigo #23205C. Secondary: #3B3486. Accent: warm amber #F2A541. Background: soft cream #FAF6EE.
+Headline typeface: Playfair Display. Body typeface: Work Sans.
+Voice: direct, warm, no jargon. Short sentences. Encouraging but honest.
+Tagline: Building Africa's next great companies, one founder at a time.`;
+async function applyGuide(text,img){
+ $('bgNote').textContent='Reading your brand guide…';
+ let g;
+ try{
+  if(!sample)throw 0;
+  const lim=await sample.limits();
+  const opts={modelTier:'default'};
+  if(img){if(!lim?.images)throw new Error('img');opts.images=[img]}
+  g=await sample.json(`Extract the brand identity from this brand guide${img?' image':''} for styling a web page.
+${text?'BRAND GUIDE TEXT:\n'+text.slice(0,6000):''}
+Return JSON {"primary":"#rrggbb","secondary":"#rrggbb","accent":"#rrggbb","background":"#rrggbb (the main page background colour)","headingFont":"closest Google Fonts family name","bodyFont":"closest Google Fonts family name","tone":"3-6 words describing the voice","tagline":"their tagline or a short one in their voice"}. Use only fonts that exist on Google Fonts; pick the closest match if theirs is not.`,opts);
+ }catch(e){
+  if(img&&!text){$('bgNote').textContent=sample?'This viewer can’t read images here. Try a text version of the guide, or the sample guide.':'Offline demo: try the sample guide.';return}
+  const t=text||'',cols=t.match(/#[0-9a-f]{6}/gi)||[];
+  const font=k=>(t.match(new RegExp(k+'[^:\\n]*:\\s*([A-Za-z ]{2,40})','i'))||[])[1]?.trim();
+  g={primary:cols[0],secondary:cols[1],accent:cols[2],background:cols[3],headingFont:font('(?:headline|heading)'),bodyFont:font('body'),tone:(t.match(/voice:\s*([^.\n]+)/i)||[])[1],tagline:(t.match(/tagline:\s*(.+)/i)||[])[1]};
+ }
+ S.brand.guide=g;
+ S.brand.custom=themeFromGuide(g);S.brand.theme='custom';
+ if(g.tagline)S.brand.tag=g.tagline.slice(0,90);
+ save();render();
+ $('bgNote').textContent='Applied as a new theme, “From brand guide”. Open the founder view to see it.';
+}
+$('bgBtn').onclick=async()=>{const f=$('bg-file').files[0];if(!f){$('bgNote').textContent='Choose a file first, or try the sample guide.';return}
+ if(f.type.startsWith('image/'))applyGuide('',f);else applyGuide(await f.text(),null);};
+$('bgSample').onclick=()=>applyGuide(SAMPLE_GUIDE,null);
+for(const [k,id] of [['trial','p-trial'],['disc','p-disc'],['spots','p-spots'],['sub','p-sub'],['call','p-call']])$(id).addEventListener('input',()=>{S.pay[k]=Math.max(0,+$(id).value||0);save();renderStudio();renderLanding();$('bk-price').textContent=naira(S.pay.call);});
+const TOPICS=[['Fundraising',/rais|round|investor|valuation|safe|seed/i],['Hiring',/hire|hiring|engineer|salesperson|team|co-?founder/i],['Pricing',/pric|charge|cooperative/i],['Metrics',/cac|churn|payback|metric|retention/i],['Go-to-market',/market|customer|sales|growth/i]];
+const topicOf=q=>(TOPICS.find(([,r])=>r.test(q))||['General'])[0];
+function reportData(){
+ const mine=S.chat.filter(m=>m.r==='me').map(m=>m.t);
+ const you={name:(S.fdr&&S.fdr.joined&&S.fdr.name?S.fdr.name+' (this session)':'Demo founder (this session)'),profile:[$('f-stage').value,$('f-sector').value,$('f-market').value].join(' · '),qs:mine,paid:[...(S.joinPaid?[S.joinPaid]:[]),...S.payouts.map(()=>['Call',+S.pay.call||0])]};
+ const rows=[...SAMPLE_FOUNDERS,...(mine.length||S.payouts.length||(S.fdr&&S.fdr.joined)?[you]:[])];
+ let gross=0,fees=0;rows.forEach(r=>r.paid.forEach(([,a])=>{gross+=a;fees+=psFee(a)}));
+ const plat=gross*S.pay.pct/100,net=gross-plat;
+ const topics={};rows.forEach(r=>r.qs.forEach(q=>{const t=topicOf(q);topics[t]=(topics[t]||0)+1}));
+ const calls=rows.reduce((n,r)=>n+r.paid.filter(p=>p[0]==='Call').length,0);
+ return {rows,gross,fees,plat,net,topics,calls,qs:rows.reduce((n,r)=>n+r.qs.length,0)};
+}
+function basicSummary(d){
+ const top=Object.entries(d.topics).sort((a,b)=>b[1]-a[1]);
+ return `${d.rows.length} founders asked ${d.qs} questions and paid ${naira(d.gross)} in total; ${naira(d.net)} goes to ${S.expert.name}.\nMost asked about: ${top.map(([t,n])=>t+' ('+n+')').join(', ')}.\n${d.calls} paid call(s) booked. ${S.pending.length} draft card(s) are waiting for approval to fill knowledge gaps.`;
+}
+function renderReport(){
+ const d=reportData();
+ $('rpStats').innerHTML=[[naira(d.net),'You received'],[naira(d.gross),'Founders paid'],[d.rows.length,'Founders'],[d.calls,'Paid calls']].map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+ $('rpRows').innerHTML=d.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.profile)}</td><td><ul>${r.qs.map(q=>`<li>${esc(q)}</li>`).join('')||'<li>None yet</li>'}</ul></td><td>${r.paid.map(([t,a])=>esc(t)+' '+naira(a)).join('<br>')||'None'}</td></tr>`).join('');
+ $('rpSum').textContent=S.summary||basicSummary(d);
+}
+$('rpGen').onclick=async()=>{
+ const d=reportData();
+ if(!sample){$('rpSum').textContent=basicSummary(d)+'\n(Offline demo: basic summary only.)';return}
+ $('rpGen').disabled=true;$('rpSum').textContent='Summarising…';
+ try{const r=await sample(`Write a short report summary (120-180 words, plain text, no markdown) for ${S.expert.name}, an advisor, about founders who used their AI advisor agent.
+Data: ${JSON.stringify(d.rows.map(r=>({founder:r.name,profile:r.profile,questions:r.qs,paid:r.paid})))}
+Totals: founders paid ${naira(d.gross)}, advisor receives ${naira(d.net)}, ${d.calls} paid calls.
+Cover: earnings, the main themes founders struggle with, any founder worth a personal follow-up and why, and 2 suggested new knowledge cards.`,{modelTier:'default'});
+  S.summary=r.text;save();$('rpSum').textContent=r.text;}
+ catch(e){$('rpSum').textContent=basicSummary(d);}
+ $('rpGen').disabled=false;
+};
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+async function saveFile(filename,data){
+ if(!dl){$('dlNote').textContent='Downloads aren’t available in this view. Open the demo on claude.ai to download.';return}
+ try{await dl.save({filename,data});$('dlNote').textContent='Saved '+filename+'.';}catch(e){$('dlNote').textContent='Download cancelled.';}
+}
+$('dlPdf').onclick=async()=>{
+ const J=window.jspdf?.jsPDF;if(!J){$('dlNote').textContent='The PDF tool didn’t load. Try CSV.';return}
+ const d=reportData(),doc=new J({unit:'pt',format:'a4'}),W=515;let y=56;
+ const line=(t,size=11,bold=false,gap=6)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);for(const l of doc.splitTextToSize(String(t).replace(/₦/g,'NGN '),W)){if(y>790){doc.addPage();y=56}doc.text(l,40,y);y+=size*1.35}y+=gap};
+ line(`${S.brand.name}: founder report`,20,true,2);
+ line(`${S.expert.name} · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · demo data`,10,false,14);
+ line('Earnings',14,true);
+ line(`Founders paid: ${naira(d.gross)}`);line(`Platform fee (${S.pay.pct}%): ${naira(d.plat)}`);line(`You received: ${naira(d.net)}`,11,true);line(`Paid calls: ${d.calls}`,11,false,14);
+ line('Summary',14,true);line(S.summary||basicSummary(d),11,false,14);
+ line('Founders who reached out',14,true);
+ d.rows.forEach(r=>{line(`${r.name} (${r.profile})`,12,true,2);r.qs.forEach(q=>line('• '+q,10,false,1));line('Paid: '+(r.paid.map(([t,a])=>t+' '+naira(a)).join(', ')||'nothing yet'),10,false,10)});
+ const blob=doc.output('blob');saveFile('founder-report.pdf',blob);
+};
+$('dlCsv').onclick=()=>{
+ const d=reportData(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const csv=['Founder,Profile,Questions,Paid (NGN)',...d.rows.map(r=>[r.name,r.profile,r.qs.join(' | '),r.paid.reduce((n,p)=>n+p[1],0)].map(q).join(','))].join('\n');
+ saveFile('founder-report.csv',new Blob([csv],{type:'text/csv'}));
+};
+$('askForm').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value;$('q').value='';ask(q);});
+
+function siteMode(){const r=document.documentElement,m=S.site||'light';r.classList.toggle('site-light',m==='light');r.classList.toggle('site-dark',m==='dark');$('siteMode').textContent=m==='light'?'Dark mode':'Light mode';}
+$('siteMode').onclick=()=>{S.site=(S.site||'light')==='light'?'dark':'light';save();siteMode();};
+siteMode();
+const route=()=>show(location.hash.slice(1)||S.view||'agent');
+addEventListener('hashchange',route);
+const h=window.claude?.hot;
+if(h){h.snapshot(()=>S);}
+route();
+window.resetDemo=()=>{S=seed();save();route();};
+}
+</script>
+</body>
+</html>
